@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IR System - واجهة البحث</title>
+    <title>IR System - نظام استرجاع المعلومات</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -13,7 +13,7 @@
             padding: 20px;
         }
         .container {
-            max-width: 1200px;
+            max-width: 1300px;
             margin: 0 auto;
             background: white;
             border-radius: 15px;
@@ -26,464 +26,751 @@
             padding: 30px;
             text-align: center;
         }
-        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
-        .content { padding: 40px; }
+        .header h1 { font-size: 2.2em; margin-bottom: 10px; }
+        .header p { font-size: 1em; opacity: 0.9; }
+        .content { padding: 30px; }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            background: #f8f9fa;
+            border: none;
+            border-radius: 8px 8px 0 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+        .tab:hover { background: #e9ecef; }
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
         .section-title {
-            font-size: 1.3em;
+            font-size: 1.2em;
             color: #667eea;
-            margin: 30px 0 15px 0;
-            padding-bottom: 10px;
+            margin: 20px 0 15px 0;
+            padding-bottom: 8px;
             border-bottom: 2px solid #667eea;
         }
-        .form-group { margin-bottom: 20px; }
+        .form-group { margin-bottom: 15px; }
         .form-group label {
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             font-weight: 600;
             color: #333;
         }
         .form-control {
             width: 100%;
-            padding: 12px 15px;
+            padding: 10px 12px;
             border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 1em;
+            border-radius: 6px;
+            font-size: 14px;
         }
         .form-control:focus { outline: none; border-color: #667eea; }
-        textarea.form-control { resize: vertical; min-height: 80px; }
-        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        textarea.form-control { resize: vertical; min-height: 70px; }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 3px;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102,126,234,0.4); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .btn-secondary { background: #e0e0e0; color: #333; }
+        .btn-success { background: #16a34a; color: white; }
+        
         .checkbox-group {
             display: flex;
             align-items: center;
             gap: 10px;
             padding: 10px;
             background: #f8f9fa;
-            border-radius: 8px;
-            margin-bottom: 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
         }
-        .checkbox-group input[type="checkbox"] { width: 20px; height: 20px; }
-        .btn {
-            padding: 15px 40px;
-            border: none;
-            border-radius: 8px;
-            font-size: 1.1em;
-            font-weight: 600;
-            cursor: pointer;
-            margin: 5px;
+        .checkbox-group input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+        
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-right: 5px;
         }
-        .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(102,126,234,0.4); }
-        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-        .btn-secondary { background: #e0e0e0; color: #333; }
-        .results-section { margin-top: 40px; padding-top: 40px; border-top: 2px solid #e0e0e0; }
+        .badge-feature { background: #fff3cd; color: #856404; }
+        .badge-vector { background: #dbeafe; color: #1e40af; }
+        
+        .results-section { margin-top: 30px; padding-top: 20px; border-top: 2px solid #e0e0e0; }
         .result-card {
             background: #f8f9fa;
             border: 1px solid #e0e0e0;
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 15px;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            transition: all 0.3s;
         }
+        .result-card:hover { box-shadow: 0 3px 10px rgba(0,0,0,0.1); }
         .result-rank {
             display: inline-block;
             background: #667eea;
             color: white;
-            width: 30px;
-            height: 30px;
+            width: 28px;
+            height: 28px;
             border-radius: 50%;
             text-align: center;
-            line-height: 30px;
+            line-height: 28px;
             font-weight: bold;
-            margin-left: 15px;
+            margin-left: 10px;
+            font-size: 14px;
         }
-        .result-doc-id { 
-            font-family: 'Courier New', monospace; 
-            color: #666; 
-            font-size: 0.9em; 
-            margin: 10px 0; 
-            word-break: break-all; 
+        .result-doc-id {
+            font-family: 'Courier New', monospace;
+            color: #666;
+            font-size: 12px;
+            margin: 8px 0;
+            word-break: break-all;
         }
-        .result-scores { 
-            display: grid; 
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); 
-            gap: 10px; 
-            margin-top: 15px; 
+        .result-scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 8px;
+            margin-top: 10px;
         }
-        .score-item { 
-            background: white; 
-            padding: 10px; 
-            border-radius: 5px; 
-            text-align: center; 
-            border: 1px solid #e0e0e0; 
+        .score-item {
+            background: white;
+            padding: 8px;
+            border-radius: 5px;
+            text-align: center;
+            border: 1px solid #e0e0e0;
         }
-        .score-label { font-size: 0.8em; color: #666; margin-bottom: 5px; }
-        .score-value { font-size: 1.2em; font-weight: bold; color: #667eea; }
-        .loading { text-align: center; padding: 40px; color: #666; }
-        .error { 
-            background: #fee; 
-            color: #c33; 
-            padding: 15px; 
-            border-radius: 8px; 
-            border: 1px solid #fcc; 
+        .score-label { font-size: 11px; color: #666; margin-bottom: 3px; }
+        .score-value { font-size: 1.1em; font-weight: bold; color: #667eea; }
+        
+        .crawl-card {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
         }
-        .info-box { 
-            background: #e7f3ff; 
-            border: 1px solid #b3d9ff; 
-            border-radius: 8px; 
-            padding: 15px; 
-            margin-bottom: 20px; 
-            color: #004085; 
+        .crawl-source {
+            display: inline-block;
+            background: #16a34a;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            margin-right: 8px;
         }
+        
+        .info-box {
+            background: #e7f3ff;
+            border: 1px solid #b3d9ff;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 15px;
+            color: #004085;
+            font-size: 14px;
+        }
+        .success-box {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error-box {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
         .hidden { display: none !important; }
-        .model-desc { font-size: 0.9em; color: #666; margin-top: 5px; font-style: italic; }
-        @media (max-width: 768px) { .row { grid-template-columns: 1fr; } }
+        .model-desc { font-size: 12px; color: #666; margin-top: 3px; font-style: italic; }
+        
+        /* ✅ ميزة Vector Store بارزة */
+        .vector-store-section {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border: 2px solid #3b82f6;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .vector-store-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(59,130,246,0.1) 0%, transparent 70%);
+            animation: pulse 3s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        .vector-store-section h3 {
+            color: #1e40af;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+        .vector-store-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+            position: relative;
+            z-index: 1;
+        }
+        .vector-stat {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            border: 1px solid #93c5fd;
+        }
+        .vector-stat-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #1e40af;
+        }
+        .vector-stat-label {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 3px;
+        }
+        .vector-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            margin-top: 15px;
+            border: 2px solid #3b82f6;
+            position: relative;
+            z-index: 1;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .vector-checkbox:hover {
+            background: #eff6ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59,130,246,0.2);
+        }
+        .vector-checkbox input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+        }
+        .vector-checkbox.active {
+            background: #dbeafe;
+            border-color: #1e40af;
+        }
+        
+        .feature-section {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .feature-section h3 { color: #92400e; margin-bottom: 10px; }
+        
+        @media (max-width: 768px) {
+            .row { grid-template-columns: 1fr; }
+            .tab { font-size: 12px; padding: 8px 12px; }
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
             <h1>🔍 نظام استرجاع المعلومات</h1>
-            <p>Information Retrieval System</p>
+            <p>Information Retrieval System - Touche 2020 Dataset</p>
         </div>
 
         <div class="content">
             <div class="info-box">
-                <strong> الحالة:</strong> <span id="apiStatus">جاري الاتصال...</span>
+                <strong>📌 الحالة:</strong> <span id="apiStatus">جاري الاتصال...</span>
             </div>
 
-            <form id="searchForm">
-                <!-- ✅ اختيار مجموعة البيانات (مطلوب في الطلب التاسع) -->
-                <h3 class="section-title">📊 مجموعة البيانات</h3>
-                <div class="form-group">
-                    <label for="dataset">اختر مجموعة البيانات:</label>
-                    <select id="dataset" class="form-control">
-                        <option value="beir/webis-touche2020">Touche 2020 (Argumentative)</option>
-                    </select>
-                </div>
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('search')">🔍 البحث</button>
+                <button class="tab" onclick="switchTab('crawling')">🕷️ Crawling</button>
+            </div>
 
-                <!-- الاستعلام -->
-                <h3 class="section-title">🔎 الاستعلام</h3>
-                <div class="form-group">
-                    <label for="query">أدخل الاستعلام:</label>
-                    <textarea id="query" class="form-control" 
-                        placeholder="مثال: student school program fund" 
-                        required></textarea>
-                </div>
-
-                <!-- ✅ اختيار نموذج التمثيل (مطلوب في الطلب التاسع) -->
-                <h3 class="section-title">⚙️ نموذج التمثيل</h3>
-                <div class="form-group">
-                    <label for="representationModel">اختر نموذج التمثيل:</label>
-                    <select id="representationModel" class="form-control" onchange="updateUI()">
-                        <optgroup label=" النماذج الأساسية">
-                            <option value="bm25">BM25 (له معاملات k1, b)</option>
-                            <option value="tfidf">TF-IDF (بدون معاملات)</option>
-                            <option value="embedding">Embedding Word2Vec (بدون معاملات)</option>
-                        </optgroup>
-                        <optgroup label="🔀 النماذج الهجينة (مطلوب في الطلب التاسع)">
-                            <option value="hybrid_parallel">Hybrid Parallel (متوازي)</option>
-                            <option value="hybrid_serial">Hybrid Serial (تسلسلي)</option>
-                        </optgroup>
-                    </select>
-                    <div id="modelDesc" class="model-desc">BM25: نموذج احتمالي له معاملات k1 و b</div>
-                </div>
-
-                <!-- ✅ التحكم بمعاملات BM25 (مطلوب في الطلب التاسع) -->
-                <div id="bm25ParamsSection">
-                    <h3 class="section-title">📈 معاملات BM25</h3>
-                    <div class="row">
-                        <div class="form-group">
-                            <label for="k1">معامل k1 (تشبع التكرار):</label>
-                            <input type="number" id="k1" class="form-control" value="1.5" step="0.1" min="0" max="5">
-                            <div class="model-desc">القيمة الافتراضية: 1.5</div>
-                        </div>
-                        <div class="form-group">
-                            <label for="b">معامل b (تطبيع الطول):</label>
-                            <input type="number" id="b" class="form-control" value="0.75" step="0.1" min="0" max="1">
-                            <div class="model-desc">القيمة الافتراضية: 0.75</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- إعدادات Hybrid Serial -->
-                <div id="serialParamsSection" class="hidden">
-                    <h3 class="section-title">⚙️ إعدادات Cascade</h3>
+            <!-- TAB 1: SEARCH -->
+            <div id="search-tab" class="tab-content active">
+                <form id="searchForm">
+                    <h3 class="section-title">📊 إعدادات البحث</h3>
+                    
                     <div class="form-group">
-                        <label for="candidateSize">عدد المرشحين:</label>
-                        <input type="number" id="candidateSize" class="form-control" value="1000" min="100" max="10000">
-                        <div class="model-desc">عدد الوثائق المرشحة من المرحلة الأولى</div>
+                        <label>مجموعة البيانات:</label>
+                        <select id="dataset" class="form-control">
+                            <option value="beir/webis-touche2020">Touche 2020 (Argumentative)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🔎 الاستعلام:</label>
+                        <textarea id="query" class="form-control" 
+                            placeholder="مثال: student school program fund" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>⚙️ نموذج التمثيل:</label>
+                        <select id="model" class="form-control" onchange="updateUI()">
+                            <optgroup label="📚 النماذج الأساسية">
+                                <option value="bm25">BM25 (له معاملات k1, b)</option>
+                                <option value="tfidf">TF-IDF</option>
+                                <option value="embedding">Embedding (Word2Vec)</option>
+                            </optgroup>
+                            <optgroup label="🔀 النماذج الهجينة">
+                                <option value="hybrid_parallel">Hybrid Parallel (RRF)</option>
+                                <option value="hybrid_serial">Hybrid Serial (Cascade)</option>
+                            </optgroup>
+                        </select>
+                        <div id="modelDesc" class="model-desc"></div>
+                    </div>
+
+                    <div id="bm25Section">
+                        <h3 class="section-title">📈 معاملات BM25</h3>
+                        <div class="row">
+                            <div class="form-group">
+                                <label>معامل k1:</label>
+                                <input type="number" id="k1" class="form-control" value="1.5" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>معامل b:</label>
+                                <input type="number" id="b" class="form-control" value="0.75" step="0.1" max="1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="serialSection" class="hidden">
+                        <div class="form-group">
+                            <label>عدد المرشحين (Cascade):</label>
+                            <input type="number" id="candidateSize" class="form-control" value="1000" min="100" max="10000">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🔢 عدد النتائج:</label>
+                        <input type="number" id="topK" class="form-control" value="10" min="1" max="100">
+                    </div>
+
+                    <!-- ✅ ميزة Use Vector Store بارزة -->
+                    <div id="vectorStoreSection" class="vector-store-section">
+                        <h3>🗄️ Use Vector Store (FAISS) <span class="badge badge-feature">ميزة إضافية</span></h3>
+                        <p style="color:#1e40af; font-size:13px; margin-bottom:10px; position:relative; z-index:1">
+                            <strong>💡 الفكرة:</strong> بحث فائق السرعة باستخدام FAISS Index - أسرع 100-1000 مرة من البحث العادي
+                        </p>
+                        
+                        <div class="vector-store-stats" id="vectorStats">
+                            <div class="vector-stat">
+                                <div class="vector-stat-value" id="vectorCount">-</div>
+                                <div class="vector-stat-label">عدد المتجهات</div>
+                            </div>
+                            <div class="vector-stat">
+                                <div class="vector-stat-value" id="vectorDimension">-</div>
+                                <div class="vector-stat-label">الأبعاد</div>
+                            </div>
+                            <div class="vector-stat">
+                                <div class="vector-stat-value" id="vectorType">-</div>
+                                <div class="vector-stat-label">نوع الـ Index</div>
+                            </div>
+                        </div>
+                        
+                        <label class="vector-checkbox" id="vectorCheckbox">
+                            <input type="checkbox" id="useVectorStore">
+                            <div>
+                                <strong>🚀 تفعيل البحث باستخدام Vector Store</strong>
+                                <br><small style="color:#64748b">استخدام FAISS Index للبحث السريع (لـ Embedding و Hybrid فقط)</small>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- الميزات الإضافية الأخرى -->
+                    <div class="feature-section">
+                        <h3>✨ ميزات إضافية أخرى</h3>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="useRefinement">
+                            <label for="useRefinement">
+                                <strong>✨ Query Refinement</strong> <span class="badge badge-feature">ميزة إضافية</span>
+                                <br><small>تصحيح إملائي + مرادفات + توسيع دلالي</small>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 25px;">
+                        <button type="submit" class="btn btn-primary" id="searchBtn">🔍 بحث</button>
+                        <button type="reset" class="btn btn-secondary">🔄 إعادة تعيين</button>
+                    </div>
+                </form>
+
+                <div id="resultsSection" class="results-section" style="display: none;">
+                    <h2 style="margin-bottom: 15px;">📋 النتائج</h2>
+                    <div id="searchInfo" class="info-box" style="display: none;"></div>
+                    <div id="resultsContainer"></div>
+                </div>
+            </div>
+
+            <!-- TAB 2: CRAWLING -->
+            <div id="crawling-tab" class="tab-content">
+                <h3 class="section-title">🕷️ Web Crawling <span class="badge badge-feature">ميزة إضافية</span></h3>
+                
+                <div class="info-box">
+                    <strong>💡 الفكرة:</strong> جلب عناوين الأخبار من المواقع الإخبارية العالمية
+                </div>
+
+                <h4 style="margin: 15px 0 10px 0; color:#667eea">🌐 المواقع المدعومة:</h4>
+                <div id="sitesList"></div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label>اختر موقعاً:</label>
+                        <select id="crawlSite" class="form-control">
+                            <option value="all">🌍 جميع المواقع</option>
+                            <option value="bbc">BBC News</option>
+                            <option value="aljazeera">Al Jazeera</option>
+                            <option value="cnn">CNN</option>
+                            <option value="reuters">Reuters</option>
+                            <option value="guardian">The Guardian</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>عدد العناصر:</label>
+                        <input type="number" id="crawlMaxItems" class="form-control" value="10" min="1" max="50">
                     </div>
                 </div>
 
-                <!-- عدد النتائج -->
                 <div class="form-group">
-                    <label for="topK">🔢 عدد النتائج:</label>
-                    <input type="number" id="topK" class="form-control" value="10" min="1" max="100">
+                    <label>أو URL مخصص:</label>
+                    <input type="url" id="customUrl" class="form-control" placeholder="https://example.com">
                 </div>
 
-                <!-- ✅ اختيار تنفيذ الأساسي فقط أو مع الإضافي (مطلوب في الطلب التاسع) -->
-                <h3 class="section-title">✨ خيارات التنفيذ</h3>
-                <div class="checkbox-group">
-                    <input type="checkbox" id="basicOnly">
-                    <label for="basicOnly">
-                        <strong>تنفيذ المتطلبات الأساسية فقط</strong>
-                        <br><small>بدون Query Refinement والميزات الإضافية</small>
-                    </label>
-                </div>
-                <div class="checkbox-group">
-                    <input type="checkbox" id="useRefinement">
-                    <label for="useRefinement">
-                        <strong>تفعيل الميزات الإضافية (Query Refinement)</strong>
-                        <br><small>تصحيح إملائي + مرادفات + توسيع دلالي</small>
-                    </label>
+                <div style="text-align: center; margin: 20px 0;">
+                    <button class="btn btn-success" onclick="runCrawling()" id="crawlBtn">🕷️ بدء الزحف</button>
                 </div>
 
-                <!-- أزرار -->
-                <div style="text-align: center; margin-top: 30px;">
-                    <button type="submit" class="btn btn-primary">🔍 بحث</button>
-                    <button type="reset" class="btn btn-secondary">🔄 إعادة تعيين</button>
-                </div>
-            </form>
-
-            <!-- قسم النتائج -->
-            <div id="resultsSection" class="results-section" style="display: none;">
-                <h2 style="margin-bottom: 20px;">📋 النتائج</h2>
-                <div id="searchInfo" class="info-box" style="display: none; margin-bottom: 20px;"></div>
-                <div id="resultsContainer"></div>
+                <div id="crawlingResults"></div>
             </div>
         </div>
     </div>
 
     <script>
-        const API_BASE_URL = 'http://127.0.0.1:8002';
+        const API_URL = 'http://127.0.0.1:8002';
 
-        // تحديث الواجهة حسب النموذج المختار
+        // ============= تبديل التبويبات =============
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+
+        // ============= تحديث الواجهة =============
         function updateUI() {
-            const model = document.getElementById('representationModel').value;
-            const bm25Section = document.getElementById('bm25ParamsSection');
-            const serialSection = document.getElementById('serialParamsSection');
-            const modelDesc = document.getElementById('modelDesc');
+            const model = document.getElementById('model').value;
+            const bm25 = document.getElementById('bm25Section');
+            const serial = document.getElementById('serialSection');
+            const vectorStore = document.getElementById('vectorStoreSection');
+            const desc = document.getElementById('modelDesc');
             
             const descriptions = {
                 'bm25': 'BM25: نموذج احتمالي له معاملات k1 (تشبع التكرار) و b (تطبيع الطول)',
-                'tfidf': 'TF-IDF: Term Frequency-Inverse Document Frequency (بدون معاملات)',
-                'embedding': 'Embedding: تمثيل دلالي باستخدام Word2Vec (بدون معاملات)',
+                'tfidf': 'TF-IDF: نموذج متجه الفضاء (VSM) - بدون معاملات',
+                'embedding': 'Embedding: تمثيل دلالي باستخدام Word2Vec',
                 'hybrid_parallel': 'Hybrid Parallel: دمج BM25 + Embedding بشكل متوازي مع RRF',
                 'hybrid_serial': 'Hybrid Serial: BM25 كمرشح أولي ثم Embedding لإعادة الترتيب'
             };
+            desc.textContent = descriptions[model] || '';
             
-            modelDesc.textContent = descriptions[model] || '';
-            
-            // إظهار/إخفاء معاملات BM25
-            if (['bm25', 'hybrid_parallel', 'hybrid_serial'].includes(model)) {
-                bm25Section.classList.remove('hidden');
-            } else {
-                bm25Section.classList.add('hidden');
-            }
-            
-            // إظهار/إخفاء إعدادات Serial
-            if (model === 'hybrid_serial') {
-                serialSection.classList.remove('hidden');
-            } else {
-                serialSection.classList.add('hidden');
+            bm25.style.display = ['bm25', 'hybrid_parallel', 'hybrid_serial'].includes(model) ? 'block' : 'none';
+            serial.style.display = model === 'hybrid_serial' ? 'block' : 'none';
+            vectorStore.style.display = ['embedding', 'hybrid_parallel', 'hybrid_serial'].includes(model) ? 'block' : 'none';
+        }
+
+        // ============= تحميل إحصائيات Vector Store =============
+        async function loadVectorStoreStats() {
+            try {
+                const res = await fetch(`${API_URL}/vector-store/stats`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.status === 'loaded') {
+                        document.getElementById('vectorCount').textContent = data.total_vectors?.toLocaleString() || '-';
+                        document.getElementById('vectorDimension').textContent = data.dimension || '-';
+                        document.getElementById('vectorType').textContent = data.index_type || '-';
+                    }
+                }
+            } catch (e) {
+                console.log('Vector Store stats not available');
             }
         }
 
-        // فحص الاتصال
-        window.addEventListener('load', async function() {
-            updateUI();
-            try {
-                const response = await fetch(`${API_BASE_URL}/health`);
-                if (response.ok) {
-                    const data = await response.json();
-                    document.getElementById('apiStatus').innerHTML = 
-                        `<span style="color: green;">✅ متصل على المنفذ ${data.port}</span>`;
+        // ============= تأثير checkbox =============
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkbox = document.getElementById('useVectorStore');
+            const checkboxLabel = document.getElementById('vectorCheckbox');
+            
+            checkbox.addEventListener('change', function() {
+                if (this.checked) {
+                    checkboxLabel.classList.add('active');
                 } else {
-                    document.getElementById('apiStatus').innerHTML = 
-                        '<span style="color: orange;">⚠️ مشكلة في الاتصال</span>';
+                    checkboxLabel.classList.remove('active');
                 }
-            } catch (error) {
+            });
+        });
+
+        // ============= فحص الاتصال عند التحميل =============
+        window.addEventListener('load', async () => {
+            updateUI();
+            loadSupportedSites();
+            loadVectorStoreStats();
+            
+            try {
+                const res = await fetch(`${API_URL}/health`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const services = Object.entries(data.services || {})
+                        .filter(([_, v]) => v)
+                        .map(([k]) => k).join(', ');
+                    document.getElementById('apiStatus').innerHTML = 
+                        `<span style="color: green;">✅ متصل | الخدمات: ${services}</span>`;
+                }
+            } catch (e) {
                 document.getElementById('apiStatus').innerHTML = 
-                    '<span style="color: red;">❌ غير متصل</span>';
+                    '<span style="color: red;">❌ غير متصل - تأكد من تشغيل api_gateway.py</span>';
             }
         });
 
-        // دوال مساعدة
-        function getNumberValue(id, defaultValue) {
-            const element = document.getElementById(id);
-            if (!element) return defaultValue;
-            const value = parseFloat(element.value);
-            return isNaN(value) ? defaultValue : value;
-        }
-
-        function getIntValue(id, defaultValue) {
-            const element = document.getElementById(id);
-            if (!element) return defaultValue;
-            const value = parseInt(element.value);
-            return isNaN(value) ? defaultValue : value;
-        }
-
-        // معالجة البحث
+        // ============= معالجة البحث =============
         document.getElementById('searchForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             
-            const query = document.getElementById('query').value.trim();
-            if (!query) {
-                alert('الرجاء إدخال استعلام');
-                return;
-            }
-
-            const searchBtn = document.querySelector('button[type="submit"]');
+            const searchBtn = document.getElementById('searchBtn');
             searchBtn.disabled = true;
-            searchBtn.textContent = ' جاري البحث...';
+            searchBtn.textContent = '⏳ جاري البحث...';
+
+            const model = document.getElementById('model').value;
+            const useVectorStore = document.getElementById('useVectorStore').checked;
+
+            const payload = {
+                query: document.getElementById('query').value.trim(),
+                representation_model: model,
+                top_k: parseInt(document.getElementById('topK').value) || 10,
+                use_vector_store: useVectorStore,
+                use_refinement: document.getElementById('useRefinement').checked
+            };
+
+            if (['bm25', 'hybrid_parallel', 'hybrid_serial'].includes(model)) {
+                payload.k1 = parseFloat(document.getElementById('k1').value) || 1.5;
+                payload.b = parseFloat(document.getElementById('b').value) || 0.75;
+            }
+            if (model === 'hybrid_serial') {
+                payload.candidate_size = parseInt(document.getElementById('candidateSize').value) || 1000;
+            }
 
             const resultsSection = document.getElementById('resultsSection');
             const resultsContainer = document.getElementById('resultsContainer');
             const searchInfo = document.getElementById('searchInfo');
-
+            
             resultsSection.style.display = 'block';
-            resultsContainer.innerHTML = '<div class="loading">جاري البحث...</div>';
-            searchInfo.style.display = 'none';
-
-            const model = document.getElementById('representationModel').value;
+            resultsContainer.innerHTML = '<div class="info-box">⏳ جاري البحث...</div>';
 
             try {
-                // بناء الطلب
-                const requestData = {
-                    query: query,
-                    representation_model: model,
-                    use_refinement: document.getElementById('useRefinement').checked && 
-                                   !document.getElementById('basicOnly').checked,
-                    top_k: getIntValue('topK', 10)
-                };
-                
-                // إضافة معاملات BM25 فقط إذا كان النموذج يحتاجها
-                if (['bm25', 'hybrid_parallel', 'hybrid_serial'].includes(model)) {
-                    requestData.k1 = getNumberValue('k1', 1.5);
-                    requestData.b = getNumberValue('b', 0.75);
-                }
-                
-                // إضافة عدد المرشحين فقط لـ Serial
-                if (model === 'hybrid_serial') {
-                    requestData.candidate_size = getIntValue('candidateSize', 1000);
-                }
-
-                console.log('📤 Sending:', requestData);
-
-                const response = await fetch(`${API_BASE_URL}/search`, {
+                const res = await fetch(`${API_URL}/search`, {
                     method: 'POST',
-                    headers: { 
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify(requestData)
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
                 });
 
-                console.log('📥 Response:', response.status);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
 
-                if (!response.ok) {
-                    const errorText = await response.text();
-                    throw new Error(`HTTP ${response.status}: ${errorText}`);
-                }
-
-                const data = await response.json();
-                console.log('✅ Response:', data);
-
-                if (data.status === 'success') {
-                    searchInfo.innerHTML = `
-                        <strong>🔍 معلومات البحث:</strong><br>
-                        • النموذج: <strong>${data.representation_model}</strong><br>
-                        • الاستعلام: "${data.query}"<br>
-                        • المعالجة: "${data.processed_query}"<br>
-                        • عدد النتائج: ${data.results_count}
-                    `;
-                    searchInfo.style.display = 'block';
-                    
-                    if (data.results.length === 0) {
-                        resultsContainer.innerHTML = '<div class="info-box">لم يتم العثور على نتائج</div>';
-                    } else {
-                        resultsContainer.innerHTML = data.results.map(result => {
-                            let scoresHTML = '';
-                            
-                            if (model === 'tfidf') {
-                                scoresHTML += `
-                                    <div class="score-item">
-                                        <div class="score-label">درجة TF-IDF</div>
-                                        <div class="score-value">${(result.tfidf_score || 0).toFixed(4)}</div>
-                                    </div>
-                                `;
-                            } else if (model === 'bm25') {
-                                scoresHTML += `
-                                    <div class="score-item">
-                                        <div class="score-label">درجة BM25</div>
-                                        <div class="score-value">${(result.bm25_score || 0).toFixed(4)}</div>
-                                    </div>
-                                `;
-                            } else if (model === 'embedding') {
-                                scoresHTML += `
-                                    <div class="score-item">
-                                        <div class="score-label">درجة التشابه</div>
-                                        <div class="score-value">${(result.embedding_score || 0).toFixed(4)}</div>
-                                    </div>
-                                `;
-                            } else if (model === 'hybrid_parallel' || model === 'hybrid_serial') {
-                                if (result.final_score !== undefined) {
-                                    scoresHTML += `
-                                        <div class="score-item">
-                                            <div class="score-label">الدرجة النهائية</div>
-                                            <div class="score-value">${result.final_score.toFixed(4)}</div>
-                                        </div>
-                                    `;
-                                }
-                                if (result.bm25_score !== undefined) {
-                                    scoresHTML += `
-                                        <div class="score-item">
-                                            <div class="score-label">درجة BM25</div>
-                                            <div class="score-value">${result.bm25_score.toFixed(4)}</div>
-                                        </div>
-                                    `;
-                                }
-                                if (result.embedding_score !== undefined) {
-                                    scoresHTML += `
-                                        <div class="score-item">
-                                            <div class="score-label">درجة Embedding</div>
-                                            <div class="score-value">${result.embedding_score.toFixed(4)}</div>
-                                        </div>
-                                    `;
-                                }
-                            }
-                            
-                            return `
-                                <div class="result-card">
-                                    <div>
-                                        <span class="result-rank">${result.rank}</span>
-                                        <strong>الوثيقة</strong>
-                                    </div>
-                                    <div class="result-doc-id">${result.doc_id}</div>
-                                    <div class="result-scores">${scoresHTML}</div>
-                                </div>
-                            `;
-                        }).join('');
-                    }
-                } else {
-                    resultsContainer.innerHTML = '<div class="error">حدث خطأ</div>';
-                }
-
-            } catch (error) {
-                console.error('❌ Error:', error);
-                resultsContainer.innerHTML = `
-                    <div class="error">
-                        <strong>خطأ:</strong> ${error.message}<br><br>
-                        تأكد من تشغيل: <code>python api_gateway.py</code>
-                    </div>
+                searchInfo.style.display = 'block';
+                searchInfo.className = 'info-box success-box';
+                searchInfo.innerHTML = `
+                    <strong>🔍 معلومات البحث:</strong><br>
+                    • النموذج: <strong>${data.representation_model}</strong><br>
+                    • المعالجة: "${data.processed_query}"<br>
+                    • عدد النتائج: <strong>${data.results_count}</strong><br>
+                    • 🗄️ Vector Store (FAISS): ${payload.use_vector_store ? '✅ مفعّل' : '❌ معطّل'} |
+                      ✨ Refinement: ${payload.use_refinement ? '✅ مفعّل' : '❌ معطّل'}
                 `;
+
+                if (data.results.length === 0) {
+                    resultsContainer.innerHTML = '<div class="info-box">⚠️ لم يتم العثور على نتائج</div>';
+                } else {
+                    resultsContainer.innerHTML = data.results.map((r, i) => {
+                        const score = r.final_score || r.bm25_score || r.tfidf_score || r.embedding_score || 0;
+                        
+                        let scoresHTML = '';
+                        if (model === 'tfidf') {
+                            scoresHTML = `<div class="score-item"><div class="score-label">TF-IDF</div><div class="score-value">${(r.tfidf_score||0).toFixed(4)}</div></div>`;
+                        } else if (model === 'bm25') {
+                            scoresHTML = `<div class="score-item"><div class="score-label">BM25</div><div class="score-value">${(r.bm25_score||0).toFixed(4)}</div></div>`;
+                        } else if (model === 'embedding') {
+                            scoresHTML = `<div class="score-item"><div class="score-label">Embedding</div><div class="score-value">${(r.embedding_score||0).toFixed(4)}</div></div>`;
+                            if (useVectorStore) {
+                                scoresHTML += `<div class="score-item" style="background:#dbeafe"><div class="score-label">🗄️ FAISS</div><div class="score-value">✅</div></div>`;
+                            }
+                        } else {
+                            if (r.final_score !== undefined) scoresHTML += `<div class="score-item"><div class="score-label">Final</div><div class="score-value">${r.final_score.toFixed(4)}</div></div>`;
+                            if (r.bm25_score !== undefined) scoresHTML += `<div class="score-item"><div class="score-label">BM25</div><div class="score-value">${r.bm25_score.toFixed(4)}</div></div>`;
+                            if (r.embedding_score !== undefined) scoresHTML += `<div class="score-item"><div class="score-label">Embedding</div><div class="score-value">${r.embedding_score.toFixed(4)}</div></div>`;
+                            if (useVectorStore) {
+                                scoresHTML += `<div class="score-item" style="background:#dbeafe"><div class="score-label">🗄️ FAISS</div><div class="score-value">✅</div></div>`;
+                            }
+                        }
+
+                        return `
+                            <div class="result-card">
+                                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap">
+                                    <div>
+                                        <span class="result-rank">${r.rank || (i+1)}</span>
+                                        <strong>الوثيقة</strong>
+                                        ${useVectorStore ? '<span class="badge badge-vector">🗄️ FAISS</span>' : ''}
+                                    </div>
+                                    <div style="font-weight:bold; color:#667eea; font-size:1.2em">${score.toFixed(4)}</div>
+                                </div>
+                                <div class="result-doc-id">${r.doc_id}</div>
+                                <div class="result-scores">${scoresHTML}</div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            } catch (err) {
+                resultsContainer.innerHTML = `<div class="error-box">❌ ${err.message}</div>`;
             } finally {
                 searchBtn.disabled = false;
-                searchBtn.textContent = ' بحث';
+                searchBtn.textContent = '🔍 بحث';
             }
         });
+
+        // ============= تحميل المواقع المدعومة =============
+        async function loadSupportedSites() {
+            try {
+                const res = await fetch(`${API_URL}/crawl/sites`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const sitesDiv = document.getElementById('sitesList');
+                    sitesDiv.innerHTML = data.sites.map(s => 
+                        `<div style="display:inline-block; margin:5px; padding:8px 15px; background:#f0f4ff; border-radius:20px">
+                            <strong>${s.name}</strong> <small style="color:#666">(${s.key})</small>
+                        </div>`
+                    ).join('');
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        // ============= تشغيل الزحف =============
+        async function runCrawling() {
+            const btn = document.getElementById('crawlBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ جاري الزحف...';
+            
+            const resultsDiv = document.getElementById('crawlingResults');
+            resultsDiv.innerHTML = '<div class="info-box">⏳ جاري الزحف على المواقع...</div>';
+
+            const customUrl = document.getElementById('customUrl').value.trim();
+            const site = document.getElementById('crawlSite').value;
+            const maxItems = parseInt(document.getElementById('crawlMaxItems').value);
+
+            try {
+                let endpoint, payload;
+                if (customUrl) {
+                    endpoint = `${API_URL}/crawl`;
+                    payload = { url: customUrl, max_items: maxItems };
+                } else if (site === 'all') {
+                    endpoint = `${API_URL}/crawl/all`;
+                    payload = {};
+                } else {
+                    endpoint = `${API_URL}/crawl`;
+                    payload = { site: site, max_items: maxItems };
+                }
+
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+
+                if (data.status === 'error') {
+                    resultsDiv.innerHTML = `<div class="error-box">❌ ${data.message}</div>`;
+                    return;
+                }
+
+                let html = `<div class="info-box success-box">✅ تم الزحف بنجاح | عدد العناصر: ${data.items_count || data.total_items || 0}</div>`;
+
+                const items = data.items || data.all_items || [];
+                if (items.length > 0) {
+                    html += items.map(item => `
+                        <div class="crawl-card">
+                            ${item.source ? `<span class="crawl-source">${item.source}</span>` : ''}
+                            <strong>${item.title}</strong>
+                        </div>
+                    `).join('');
+                } else if (data.sites_results) {
+                    html += '<h4 style="margin:15px 0; color:#667eea">📊 نتائج كل موقع:</h4>';
+                    for (const [siteKey, result] of Object.entries(data.sites_results)) {
+                        if (result.status === 'success') {
+                            html += `
+                                <div style="background:#d1ecf1; padding:10px; border-radius:6px; margin:8px 0">
+                                    <strong>${result.site_name}</strong>: ${result.items_count} عنصر
+                                </div>
+                            `;
+                        } else {
+                            html += `
+                                <div style="background:#f8d7da; padding:10px; border-radius:6px; margin:8px 0">
+                                    <strong>${siteKey}</strong>: ❌ ${result.message || 'فشل'}
+                                </div>
+                            `;
+                        }
+                    }
+                }
+
+                resultsDiv.innerHTML = html;
+            } catch (err) {
+                resultsDiv.innerHTML = `<div class="error-box">❌ ${err.message}</div>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🕷️ بدء الزحف';
+            }
+        }
     </script>
 </body>
 </html>
